@@ -118,7 +118,7 @@ function card(a: AnimeCardView, s: LibraryState): HTMLElement {
       ? h(
           "a",
           { class: "btn", href: resumeUrl, target: "_blank", rel: "noopener" },
-          `Reprendre · ép. ${a.resume.number}`,
+          a.resume.knownUrl ? `Reprendre · ép. ${a.resume.number}` : "Ouvrir VoirAnime",
         )
       : null,
     h("span", { class: "see" }, "Voir la fiche"),
@@ -626,7 +626,7 @@ function panel(a: AnimeCardView, s: LibraryState): HTMLElement {
                 target: "_blank",
                 rel: "noopener",
               },
-              `Reprendre · épisode ${a.resume.number}`,
+              a.resume.knownUrl ? `Reprendre · épisode ${a.resume.number}` : "Ouvrir VoirAnime",
             )
           : null,
         a.catalog.status === "confirmed" && a.catalog.malId !== undefined

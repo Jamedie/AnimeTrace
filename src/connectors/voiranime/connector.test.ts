@@ -13,6 +13,11 @@ const episodeHtml = readFileSync(
 );
 
 describe("connecteur Voiranime", () => {
+  it("retrouve la fiche anime sur le domaine de la source", () => {
+    expect(voiranime.animeUrl?.("https://nouveau.example/anime/solo-leveling/solo-leveling-08-vostfr/?x=1#player"))
+      .toBe("https://nouveau.example/anime/solo-leveling/");
+    expect(voiranime.animeUrl?.("https://nouveau.example/autre/" )).toBeNull();
+  });
   it("extrait l’épisode d’une page enregistrée", () => {
     const url = new URL(
       "https://voiranime.cx/anime/solo-leveling/solo-leveling-03-vostfr/",

@@ -1,6 +1,6 @@
 # AnimeTrace
 
-![Version](https://img.shields.io/badge/version-1.0.3-f4b400)
+![Version](https://img.shields.io/badge/version-1.0.4-f4b400)
 ![Manifest V3](https://img.shields.io/badge/Chrome%20%2F%20Brave-Manifest%20V3-4285f4)
 ![TypeScript](https://img.shields.io/badge/TypeScript-WXT%20%2B%20Vite-3178c6)
 ![Supabase](https://img.shields.io/badge/Cloud-Supabase-3ecf8e)
@@ -17,12 +17,16 @@ Ouvre la [fiche AnimeTrace sur le Chrome Web Store](https://chromewebstore.googl
 ## Fonctionnalités
 
 - Suivi automatique sur les sites pris en charge (Voiranime et ses lecteurs) ; un nouveau domaine s’active en un clic depuis l’icône.
-- Bibliothèque par saison de diffusion, avec affiches, totaux et reprise de l’épisode suivant.
+- Bibliothèque par saison de diffusion, avec affiches, totaux et reprise de l’épisode suivant lorsque son adresse est connue. Sinon, le bouton « Ouvrir VoirAnime » ouvre la fiche de l’anime pour choisir un épisode.
 - Retrait manuel des titres à zéro épisode vu et confirmation des épisodes précédents depuis la bibliothèque, avec synchronisation entre appareils si le cloud est connecté.
 - Historique indépendant des adresses des sites : un changement de domaine ne perd rien.
 - Synchronisation entre ordinateurs (facultative) via Supabase.
 - Catalogue MAL et mise à jour de ta liste MAL (facultative) : le compteur n’est jamais baissé, la note jamais modifiée.
 - Export et import des sauvegardes AnimeTrace V1.
+
+## Nouveautés
+
+Voir le [journal des modifications](CHANGELOG.md).
 
 ## Développement
 

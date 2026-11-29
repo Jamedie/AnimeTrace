@@ -38,6 +38,16 @@ export const voiranime: SiteConnector = {
     );
   },
 
+  animeUrl(known) {
+    const url = new URL(known);
+    const match = url.pathname.match(EPISODE_PATH);
+    if (!match) return null;
+    url.pathname = `/anime/${match[1]}/`;
+    url.search = "";
+    url.hash = "";
+    return url.href;
+  },
+
   episodeUrl(known, number) {
     const url = new URL(known);
     const match = url.pathname.match(EPISODE_PATH);

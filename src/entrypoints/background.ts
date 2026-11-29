@@ -169,8 +169,24 @@ export async function popupState(
 async function libraryState(db: Database): Promise<LibraryState> {
   const view = await readLibraryView(db);
   const resumeUrls: Record<string, string | null> = {};
-  for (const a of view.animes)
+  const library = await readLibrary(db);
+  for (const a of view.animes) {
     resumeUrls[a.id] = a.resume?.knownUrl ?? null;
+    if (resumeUrls[a.id] || !a.resume) continue;
+    const season = a.seasons[0];
+    for (const episode of season?.episodes ?? []) {
+      const versionIds = new Set(library.versions
+        .filter((v) => library.episodes.some((e) => e.id === v.episodeId && e.seasonId === season!.id && e.number === episode.number))
+        .map((v) => v.id));
+      const source = library.sourceRefs.find((r) => r.entity === "version" && versionIds.has(r.entityId) && r.url);
+      if (!source?.url) continue;
+      const fallback = findConnector(source.site)?.animeUrl?.(source.url);
+      if (fallback) {
+        resumeUrls[a.id] = fallback;
+        break;
+      }
+    }
+  }
   return { ...view, resumeUrls };
 }
 

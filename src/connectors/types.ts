@@ -29,4 +29,6 @@ export interface SiteConnector {
   extractEpisode(doc: Document, url: URL): EpisodeObservation | null;
   /** Adresse d'un autre épisode, déduite d'une adresse d'épisode connue ; null si impossible. */
   episodeUrl(knownEpisodeUrl: string, number: number): string | null;
+  /** Fiche du contenu, pour choisir un épisode dont l'adresse est inconnue. */
+  animeUrl?(knownEpisodeUrl: string): string | null;
 }
