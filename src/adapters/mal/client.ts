@@ -84,10 +84,16 @@ async function call<T>(
 export async function searchAnime(query: string): Promise<MalCandidate[]> {
   const q = query.trim().slice(0, 64);
   if (q.length < 3) return [];
-  const data = await call<{ data: { node: MalCandidate }[] }>(
-    `${API}/anime?q=${encodeURIComponent(q)}&limit=10&fields=${FIELDS}`,
+  // Sans nsfw=true, MAL masque les fiches « gray » (ex. Magical★Explorer, classée PG-13) ;
+  // les fiches « black » (contenu adulte) restent écartées.
+  const data = await call<{
+    data: { node: MalCandidate & { nsfw?: string } }[];
+  }>(
+    `${API}/anime?q=${encodeURIComponent(q)}&limit=10&nsfw=true&fields=${FIELDS},nsfw`,
   );
-  return data.data.map((d) => d.node);
+  return data.data
+    .filter((d) => d.node.nsfw !== "black")
+    .map(({ node: { nsfw: _nsfw, ...candidate } }) => candidate);
 }
 
 export async function getAnime(id: number): Promise<MalCandidate> {

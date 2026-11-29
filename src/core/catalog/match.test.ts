@@ -129,6 +129,19 @@ describe("prudence", () => {
     });
   });
 
+  it("ignore les symboles décoratifs du titre MAL (Magical★Explorer)", () => {
+    const fiche: MalCandidate = {
+      id: 56733,
+      title: "Magical★Explorer",
+      media_type: "tv",
+    };
+    expect(matchCandidates(["Magical Explorer"], [fiche])).toEqual({
+      status: "confirmed",
+      malId: 56733,
+      method: "auto",
+    });
+  });
+
   it("aucun résultat : en attente, sans proposition", () => {
     expect(matchCandidates(["Titre inconnu"], [])).toEqual({
       status: "pending",
