@@ -18,6 +18,9 @@ import { MAL_ORIGINS } from "../../adapters/mal/client";
 import type { ExportFile } from "../../core/backup/backup-file";
 import type { ImportReport } from "../../adapters/storage/backup-store";
 
+const CHROME_WEB_STORE_URL =
+  "https://chromewebstore.google.com/detail/animetrace/oececnmlgocopkohibfpdbkhmnaofooj?hl=fr";
+
 let cloud: CloudStatus | null = null;
 let domains: ActivatedDomain[] = [];
 let error = "";
@@ -272,7 +275,13 @@ function render() {
             h("a", { href: "#domaines" }, "Domaines activés"),
             h(
               "a",
-              { class: "version", href: "#" },
+              {
+                class: "version",
+                href: CHROME_WEB_STORE_URL,
+                target: "_blank",
+                rel: "noopener",
+                title: "Voir AnimeTrace sur le Chrome Web Store",
+              },
               `À propos · v${browser.runtime.getManifest().version}`,
             ),
           ),

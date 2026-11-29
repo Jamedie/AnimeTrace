@@ -2,7 +2,13 @@
 
 Les changements notables d’AnimeTrace, de la plus récente à la plus ancienne version.
 
-## 1.0.4 — en préparation
+## 1.0.5 — en préparation
+
+### Interface
+
+- Dans les réglages, un clic sur le numéro de version ouvre la fiche AnimeTrace du Chrome Web Store.
+
+## 1.0.4 — 29 novembre 2026
 
 ### Corrections
 
