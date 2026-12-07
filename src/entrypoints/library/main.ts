@@ -41,6 +41,8 @@ const ui = {
   query: "",
   openAnimeId: null as string | null,
   choosing: false,
+  menuOpen: false,
+  catalogQuery: null as string | null,
   searchResults: null as MalCandidate[] | null,
   expandedRuns: new Set<string>(),
   sort: savedSort(),
@@ -259,6 +261,9 @@ function episodeRow(ep: EpisodeView): HTMLElement {
 
 function openPanel(animeId: string) {
   ui.openAnimeId = animeId;
+  ui.choosing = false;
+  ui.menuOpen = false;
+  ui.catalogQuery = null;
   ui.searchResults = null;
   render();
 }
@@ -266,6 +271,8 @@ function openPanel(animeId: string) {
 function closePanel() {
   ui.openAnimeId = null;
   ui.choosing = false;
+  ui.menuOpen = false;
+  ui.catalogQuery = null;
   ui.searchResults = null;
   render();
 }
@@ -286,7 +293,11 @@ function chooser(a: AnimeCardView): HTMLElement {
         }),
       }))
     : a.catalog.candidates;
-  let selected = a.catalog.malId ?? list[0]?.id ?? null;
+  let selected = ui.choosing ? null : list[0]?.id ?? null;
+  const confirm = button("Confirmer", "primary", () => {
+    if (selected !== null) choose(selected);
+  });
+  confirm.disabled = selected === null;
   const options = h(
     "div",
     { class: "options" },
@@ -299,6 +310,7 @@ function chooser(a: AnimeCardView): HTMLElement {
       radio.checked = c.id === selected;
       radio.addEventListener("change", () => {
         selected = c.id;
+        confirm.disabled = false;
       });
       return h(
         "label",
@@ -327,38 +339,54 @@ function chooser(a: AnimeCardView): HTMLElement {
   );
   const query = h("input", {
     type: "search",
+    "aria-label": "Titre à rechercher sur MAL",
     placeholder: "Chercher une autre fiche sur MAL",
-    value: a.title,
+    required: "",
+    value: ui.catalogQuery ?? a.title,
   });
+  const submit = h("button", { class: "btn", "data-tone": "ghost", type: "submit" }, "Chercher");
   const search = h(
     "form",
     { class: "mal-search" },
     query,
-    h(
-      "button",
-      { class: "btn", "data-tone": "ghost", type: "submit" },
-      "Chercher",
-    ),
+    submit,
   );
+  let choosing = false;
   search.addEventListener("submit", (e) => {
     e.preventDefault();
-    void mal<MalCandidate[]>({ type: "mal.search", query: query.value }).then(
+    const title = query.value.trim();
+    if (!title || submit.disabled || choosing) return;
+    submit.disabled = true;
+    void mal<MalCandidate[]>({ type: "mal.search", query: title }).then(
       (r) => {
+        if (!search.isConnected || choosing) return;
+        ui.catalogQuery = title;
         ui.searchResults = r;
         render();
       },
-      (err) => alert(String(err)),
+      (err) => {
+        if (!search.isConnected || choosing) return;
+        submit.disabled = false;
+        alert(String(err));
+      },
     );
   });
   const choose = (malId: number | null) => {
-    if (!seasonId) return;
-    void mal({ type: "mal.choose", seasonId, malId }).then(
-      () => {
-        ui.choosing = false;
-        void load();
-      },
-      (err) => alert(String(err)),
-    );
+    if (!seasonId || choosing) return;
+    choosing = true;
+    void mal({ type: "mal.choose", seasonId, malId })
+      .then(async () => {
+        if (search.isConnected) {
+          ui.choosing = false;
+          ui.catalogQuery = null;
+          ui.searchResults = null;
+        }
+        await load();
+      })
+      .catch((err) => {
+        choosing = false;
+        alert(String(err));
+      });
   };
   return h(
     "section",
@@ -380,19 +408,13 @@ function chooser(a: AnimeCardView): HTMLElement {
     h(
       "div",
       { class: "btns" },
-      button(
-        "Confirmer",
-        "primary",
-        list.length
-          ? () => {
-              if (selected !== null) choose(selected);
-            }
-          : undefined,
-      ),
+      confirm,
       button("Aucune ne correspond", "text", () => choose(null)),
-      a.catalog.status === "confirmed"
+      ui.choosing
         ? button("Annuler", "text", () => {
             ui.choosing = false;
+            ui.catalogQuery = null;
+            ui.searchResults = null;
             render();
           })
         : null,
@@ -501,6 +523,64 @@ async function updateLibrary(request: PageRequest, malId?: number) {
   }
 }
 
+const GEAR_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+/** Roue crantée de la fiche : corriger la fiche MAL, retirer le titre. */
+function animeSettings(a: AnimeCardView, canChangeCatalog: boolean): HTMLElement {
+  const toggle = h("button", {
+    class: "anime-settings", type: "button",
+    "aria-label": "Options de l’anime", title: "Options de l’anime",
+    "aria-haspopup": "menu", "aria-expanded": String(ui.menuOpen),
+  });
+  toggle.innerHTML = GEAR_SVG;
+  toggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    ui.menuOpen = !ui.menuOpen;
+    render();
+    if (ui.menuOpen) document.querySelector<HTMLButtonElement>(".anime-menu button")?.focus();
+  });
+  const item = (label: string, hint: string, onClick: () => void, tone?: "danger") => {
+    const b = h("button", { type: "button", role: "menuitem", ...(tone && { "data-tone": tone }) },
+      h("b", {}, label), h("span", {}, hint));
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ui.menuOpen = false;
+      onClick();
+    });
+    return b;
+  };
+  const menu = ui.menuOpen
+    ? h("div", { class: "anime-menu", role: "menu" },
+        canChangeCatalog
+          ? item(
+              a.catalog.status === "confirmed" ? "Modifier la fiche MAL" : "Associer une fiche MAL",
+              "Si AnimeTrace a détecté le mauvais anime. Ta progression est conservée.",
+              () => {
+                ui.choosing = true;
+                render();
+                document.querySelector<HTMLInputElement>(".mal-search input")?.focus();
+              },
+            )
+          : null,
+        item(
+          "Retirer de la bibliothèque",
+          "Le titre revient si tu ouvres ou regardes un épisode.",
+          () => {
+            const ok = a.watchedCount === 0 || confirm(
+              `Retirer « ${a.title} » de la bibliothèque ?
+
+Tes ${a.watchedCount} épisode${a.watchedCount > 1 ? "s" : ""} vu${a.watchedCount > 1 ? "s" : ""} restent enregistrés et ta liste MAL n’est pas modifiée. Le titre réapparaîtra si tu ouvres ou regardes un de ses épisodes.`,
+            );
+            if (ok) void updateLibrary({ type: "library.hide", animeId: a.id });
+            else render();
+          },
+          "danger",
+        ),
+      )
+    : null;
+  return h("div", { class: "settings-wrap" }, toggle, menu);
+}
+
 function panel(a: AnimeCardView, s: LibraryState): HTMLElement {
   const season = a.seasons[0];
   const q = season?.previousQuestion;
@@ -571,14 +651,10 @@ function panel(a: AnimeCardView, s: LibraryState): HTMLElement {
     "✕",
   );
   close.addEventListener("click", closePanel);
+  const settings = animeSettings(a, !!season && !showChooser);
   const backdrop = h("div", { class: "backdrop" });
   backdrop.addEventListener("click", closePanel);
 
-  const change = h("button", { class: "link", type: "button" }, "Changer");
-  change.addEventListener("click", () => {
-    ui.choosing = true;
-    render();
-  });
   const meta =
     a.catalog.status === "confirmed"
       ? h(
@@ -587,11 +663,10 @@ function panel(a: AnimeCardView, s: LibraryState): HTMLElement {
           a.catalog.title && a.catalog.title !== a.title
             ? `${a.catalog.title} · `
             : "",
-          "Fiche MAL associée · ",
-          change,
+          "Fiche MAL associée",
         )
       : a.catalog.status === "rejected"
-        ? h("div", { class: "meta" }, "Aucune fiche MAL · ", change)
+        ? h("div", { class: "meta" }, "Aucune fiche MAL")
         : h(
             "div",
             { class: "meta" },
@@ -610,6 +685,7 @@ function panel(a: AnimeCardView, s: LibraryState): HTMLElement {
       h(
         "div",
         { class: "panel-head" },
+        settings,
         close,
         cover(a.title, a.catalog.picture, 92, 128),
         h("div", {}, h("h2", {}, a.title), meta),
@@ -641,11 +717,6 @@ function panel(a: AnimeCardView, s: LibraryState): HTMLElement {
               },
               "Voir sur MAL ↗",
             )
-          : null,
-        a.watchedCount === 0
-          ? button("Retirer de la bibliothèque", "ghost", () => {
-              void updateLibrary({ type: "library.hide", animeId: a.id });
-            })
           : null,
         domain
           ? h(
@@ -872,8 +943,18 @@ async function load() {
   render();
 }
 
+document.addEventListener("click", (e) => {
+  if (ui.menuOpen && !(e.target as Element | null)?.closest?.(".settings-wrap")) {
+    ui.menuOpen = false;
+    render();
+  }
+});
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && ui.openAnimeId) closePanel();
+  if (e.key === "Escape" && ui.menuOpen) {
+    ui.menuOpen = false;
+    render();
+    document.querySelector<HTMLButtonElement>(".anime-settings")?.focus();
+  } else if (e.key === "Escape" && ui.openAnimeId) closePanel();
   if (e.key === "/" && document.activeElement?.tagName !== "INPUT") {
     e.preventDefault();
     document.querySelector<HTMLInputElement>(".search input")?.focus();

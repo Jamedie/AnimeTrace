@@ -18,7 +18,8 @@ Ouvre la [fiche AnimeTrace sur le Chrome Web Store](https://chromewebstore.googl
 
 - Suivi automatique sur les sites pris en charge (Voiranime et ses lecteurs) ; un nouveau domaine s’active en un clic depuis l’icône.
 - Bibliothèque par saison de diffusion, avec affiches, totaux et reprise de l’épisode suivant lorsque son adresse est connue. Sinon, le bouton « Ouvrir VoirAnime » ouvre la fiche de l’anime pour choisir un épisode.
-- Retrait manuel des titres à zéro épisode vu et confirmation des épisodes précédents depuis la bibliothèque, avec synchronisation entre appareils si le cloud est connecté.
+- Roue crantée sur la fiche d’un anime : corriger la fiche MAL associée ou retirer le titre de la bibliothèque (il revient à la prochaine lecture). Ces choix sont synchronisés entre appareils si le cloud est connecté.
+- Confirmation des épisodes précédents depuis la bibliothèque, avec synchronisation entre appareils si le cloud est connecté.
 - Historique indépendant des adresses des sites : un changement de domaine ne perd rien.
 - Synchronisation entre ordinateurs (facultative) via Supabase.
 - Catalogue MAL et mise à jour de ta liste MAL (facultative) : le compteur n’est jamais baissé, la note jamais modifiée.

@@ -242,8 +242,8 @@ export function libraryView(
 
     const lastActivity = Math.max(playback?.at ?? 0, lastOpenedAt);
     const hiddenAt = preferences[`library.hidden:${anime.id}`];
-    if (watchedCount === 0 && typeof hiddenAt === "number" && lastActivity <= hiddenAt)
-      continue;
+    // Retrait manuel : le titre revient à la prochaine ouverture ou lecture.
+    if (typeof hiddenAt === "number" && lastActivity <= hiddenAt) continue;
     const resume = playback ? resumeFrom(playback) : null;
     const lastPlayback = playback && {
       number: playback.episode.number,

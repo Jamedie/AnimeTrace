@@ -295,17 +295,20 @@ it("demande les épisodes précédents même sans question de synchronisation MA
   expect(afterAnswer(0).seasons[0]?.previousQuestion).toBeUndefined();
 });
 
-it("retire un anime sans épisode vu jusqu’à une nouvelle activité", () => {
+it("retire un anime, vu ou non, jusqu’à une nouvelle activité", () => {
   const history = structuredClone(lib);
   const version = history.versions[3]!;
   version.watched = false;
   version.openedAt = 50;
-  const cards = () => libraryView(history, undefined, 200, undefined, {
-    "library.hidden:a": 200,
-    "library.hidden:b": 50,
-  }).animes.map((a) => a.id);
+  const hidden = { "library.hidden:a": 200, "library.hidden:b": 50 };
+  const view = () => libraryView(history, undefined, 200, undefined, hidden);
+  const cards = () => view().animes.map((a) => a.id);
 
-  expect(cards()).toEqual(["a"]);
+  expect(libraryView(history, undefined, 200).animes.find((a) => a.id === "a")?.watchedCount).toBeGreaterThan(0);
+  expect(cards()).toEqual([]);
+  expect(view().totals.watchedEpisodes).toBe(0);
   version.openedAt = 100;
+  expect(cards()).toEqual(["b"]);
+  history.versions[0]!.openedAt = 300;
   expect(cards()).toEqual(["a", "b"]);
 });

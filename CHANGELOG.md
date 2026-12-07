@@ -4,6 +4,14 @@ Les changements notables d’AnimeTrace, de la plus récente à la plus ancienne
 
 ## 1.0.5 — en préparation
 
+### Nouveautés
+
+- Roue crantée sur la fiche d’un anime : « Modifier la fiche MAL » corrige un anime mal détecté sans perdre la progression ; « Retirer de la bibliothèque » fonctionne désormais aussi pour les animes déjà vus, après confirmation. Le titre revient à la prochaine ouverture ou lecture.
+
+### Corrections
+
+- Changer de fiche MAL exige de sélectionner explicitement la nouvelle fiche, et une lecture en cours d’envoi vers MAL ne repart plus vers l’ancienne fiche.
+
 ### Interface
 
 - Dans les réglages, un clic sur le numéro de version ouvre la fiche AnimeTrace du Chrome Web Store.

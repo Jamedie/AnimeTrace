@@ -70,7 +70,12 @@ export async function saveLink(
   deviceId: string,
 ): Promise<void> {
   const tx = db.transaction(["catalogLinks", "outbox"], "readwrite");
-  await tx.objectStore("catalogLinks").put(link);
+  const links = tx.objectStore("catalogLinks");
+  if (link.method !== "user" && await links.get(link.seasonId)) {
+    await tx.done;
+    return;
+  }
+  await links.put(link);
   if (link.status !== "pending") {
     const { seasonId, malId, method, status } = link;
     await tx.objectStore("outbox").put(
@@ -107,14 +112,23 @@ export async function updateMalSync<Result = void>(
     next?: MalSyncState;
     result?: Result;
   },
+  seasonId?: string,
 ): Promise<Result | undefined> {
-  const tx = db.transaction("malSync", "readwrite");
-  const current = (await tx.store.get(malId)) ?? {
+  const tx = db.transaction(seasonId ? ["catalogLinks", "malSync"] : ["malSync"], "readwrite");
+  if (seasonId) {
+    const link = await tx.objectStore("catalogLinks").get(seasonId);
+    if (link?.status !== "confirmed" || link.malId !== malId) {
+      await tx.done;
+      return;
+    }
+  }
+  const store = tx.objectStore("malSync");
+  const current = (await store.get(malId)) ?? {
     malId,
     updatedAt: Date.now(),
   };
   const { next, result } = update(current);
-  if (next) await tx.store.put(next);
+  if (next) await store.put(next);
   await tx.done;
   return result;
 }

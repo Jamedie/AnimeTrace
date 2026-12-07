@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { expect, it, vi } from "vitest";
-import { answerMal, getMalSync } from "../storage/catalog-store";
+import { answerMal, getMalSync, saveLink } from "../storage/catalog-store";
 import { openDatabase } from "../storage/database";
 import { recordOpened, recordProgress } from "../storage/history-store";
 import { getAnime, getMyStatus, MalError, updateMyStatus } from "./client";
@@ -77,8 +77,8 @@ it("reporte le passage supplémentaire après un HTTP 429 du catalogue", async (
   }
 });
 
-it.each(["lecture réussie", "lecture en erreur", "écriture déjà partie"] as const)(
-  "conserve la réponse donnée pendant une requête MAL (%s)",
+it.each(["lecture réussie", "lecture en erreur", "écriture déjà partie", "association corrigée"] as const)(
+  "respecte le choix donné pendant une requête MAL (%s)",
   async (result) => {
     const db = await openDatabase(`mal-sync-answer-${result}`);
     const device = "device";
@@ -124,7 +124,7 @@ it.each(["lecture réussie", "lecture en erreur", "écriture déjà partie"] as 
       await db.put("malEntries", { id: malId, title: "Solo Leveling", fetchedAt: 3 });
       await db.put("malSync", {
         malId,
-        ...(writing ? { previousAnswer: true } : { question: { from: 1, to: 2 } }),
+        ...(writing || result === "association corrigée" ? { previousAnswer: true } : { question: { from: 1, to: 2 } }),
         updatedAt: 3,
       });
 
@@ -137,6 +137,10 @@ it.each(["lecture réussie", "lecture en erreur", "écriture déjà partie"] as 
       try {
         if (writing) {
           await answerMal(db, malId, { keepRemote: { remote: 0, ignoreUntil: 3 } }, device);
+        } else if (result === "association corrigée") {
+          await saveLink(db, {
+            seasonId: season!.id, status: "confirmed", method: "user", malId: 42, at: 4,
+          }, device);
         } else {
           await answerMal(db, malId, { previousAnswer: false }, device);
           expect(await getMalSync(db, malId)).toMatchObject({ previousAnswer: false });
@@ -148,6 +152,10 @@ it.each(["lecture réussie", "lecture en erreur", "écriture déjà partie"] as 
       }
 
       const state = await getMalSync(db, malId);
+      if (result === "association corrigée") {
+        expect(updateMyStatus).not.toHaveBeenCalled();
+        return;
+      }
       if (writing) {
         expect(updateMyStatus).toHaveBeenCalledExactlyOnceWith(
           expect.anything(), malId, { num_watched_episodes: 3, status: "watching" },

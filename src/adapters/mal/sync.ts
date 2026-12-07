@@ -228,7 +228,7 @@ async function syncList(
           next.lastSent ??= remote?.num_episodes_watched ?? 0;
         }
         return { next };
-      });
+      }, link.seasonId);
       if (!request) continue;
       const result = await request.response;
       if ("error" in result) throw result.error;

@@ -253,7 +253,8 @@ export default defineBackground(() => {
                     },
                 deviceId,
               );
-              void malSync.runMal(db, deviceId);
+              void malSync.runMal(db, deviceId, { rerunIfRunning: true });
+              void browser.storage.local.set({ libraryUpdated: crypto.randomUUID() }).catch(() => {});
               return true;
             }
             if (m.type === "mal.answer") {
@@ -343,7 +344,7 @@ export default defineBackground(() => {
           if (message.type === "library.state") return libraryState(db);
           if (message.type === "library.hide") {
             const anime = (await libraryState(db)).animes.find((a) => a.id === message.animeId);
-            if (!anime || anime.watchedCount !== 0) return { ok: false, error: "Cet anime ne peut plus être retiré." };
+            if (!anime) return { ok: false, error: "Cet anime n’est plus dans la bibliothèque." };
             await saveLibraryChoices(db, [{
               type: "library.hidden", payload: { animeId: anime.id, through: anime.lastActivity },
             }], deviceId);
