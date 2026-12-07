@@ -2,7 +2,11 @@
 
 Les changements notables d’AnimeTrace, de la plus récente à la plus ancienne version.
 
-## 1.0.5 — en préparation
+## 1.0.6 — en préparation
+
+Aucun changement pour l’instant.
+
+## 1.0.5 — 7 décembre 2026
 
 ### Nouveautés
 
