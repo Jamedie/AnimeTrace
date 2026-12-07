@@ -79,21 +79,24 @@ it("retire un anime déjà vu depuis la roue crantée, après confirmation", asy
   });
   const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
   vi.stubGlobal("confirm", confirm);
-  document.body.innerHTML = '<main id="app"></main>';
-  await import("../src/entrypoints/library/main");
-  await vi.waitFor(() => expect(document.querySelector(".card")).not.toBeNull());
-  document.querySelector<HTMLElement>(".card")!.click();
-  const remove = () => {
-    document.querySelector<HTMLButtonElement>(".anime-settings")!.click();
-    [...document.querySelectorAll<HTMLButtonElement>(".anime-menu button")]
-      .find((b) => b.textContent?.startsWith("Retirer"))!.click();
-  };
+  try {
+    document.body.innerHTML = '<main id="app"></main>';
+    await import("../src/entrypoints/library/main");
+    await vi.waitFor(() => expect(document.querySelector(".card")).not.toBeNull());
+    document.querySelector<HTMLElement>(".card")!.click();
+    const remove = () => {
+      document.querySelector<HTMLButtonElement>(".anime-settings")!.click();
+      [...document.querySelectorAll<HTMLButtonElement>(".anime-menu button")]
+        .find((b) => b.textContent?.startsWith("Retirer"))!.click();
+    };
 
-  remove();
-  expect(confirm).toHaveBeenCalledWith(expect.stringContaining("3 épisodes vus restent enregistrés"));
-  expect(sendMessage).not.toHaveBeenCalledWith({ type: "library.hide", animeId: "anime" });
-  remove();
-  expect(sendMessage).toHaveBeenCalledWith({ type: "library.hide", animeId: "anime" });
-  await vi.waitFor(() => expect(document.querySelector(".panel")).toBeNull());
-  vi.unstubAllGlobals();
+    remove();
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("3 épisodes vus restent enregistrés"));
+    expect(sendMessage).not.toHaveBeenCalledWith({ type: "library.hide", animeId: "anime" });
+    remove();
+    expect(sendMessage).toHaveBeenCalledWith({ type: "library.hide", animeId: "anime" });
+    await vi.waitFor(() => expect(document.querySelector(".panel")).toBeNull());
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

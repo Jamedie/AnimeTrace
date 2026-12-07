@@ -6,7 +6,7 @@ Les changements notables d’AnimeTrace, de la plus récente à la plus ancienne
 
 ### Nouveautés
 
-- Roue crantée sur la fiche d’un anime : « Modifier la fiche MAL » corrige un anime mal détecté sans perdre la progression ; « Retirer de la bibliothèque » fonctionne désormais aussi pour les animes déjà vus, après confirmation. Le titre revient à la prochaine ouverture ou lecture.
+- Roue crantée sur la fiche d’un anime : « Modifier la fiche MAL » corrige un anime mal détecté sans perdre la progression ; « Retirer de la bibliothèque » fonctionne désormais aussi pour les animes déjà vus, après confirmation. Le titre revient à la prochaine ouverture ou lecture. Un appareil resté en 1.0.4 continue d’afficher un anime déjà vu retiré ailleurs, jusqu’à sa mise à jour.
 
 ### Corrections
 

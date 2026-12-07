@@ -530,9 +530,9 @@ function animeSettings(a: AnimeCardView, canChangeCatalog: boolean): HTMLElement
   const toggle = h("button", {
     class: "anime-settings", type: "button",
     "aria-label": "Options de l’anime", title: "Options de l’anime",
-    "aria-haspopup": "menu", "aria-expanded": String(ui.menuOpen),
+    "aria-controls": "anime-menu", "aria-expanded": String(ui.menuOpen),
   });
-  toggle.innerHTML = GEAR_SVG;
+  toggle.innerHTML = GEAR_SVG; // constante interne, aucune donnée utilisateur
   toggle.addEventListener("click", (e) => {
     e.stopPropagation();
     ui.menuOpen = !ui.menuOpen;
@@ -540,7 +540,7 @@ function animeSettings(a: AnimeCardView, canChangeCatalog: boolean): HTMLElement
     if (ui.menuOpen) document.querySelector<HTMLButtonElement>(".anime-menu button")?.focus();
   });
   const item = (label: string, hint: string, onClick: () => void, tone?: "danger") => {
-    const b = h("button", { type: "button", role: "menuitem", ...(tone && { "data-tone": tone }) },
+    const b = h("button", { type: "button", ...(tone && { "data-tone": tone }) },
       h("b", {}, label), h("span", {}, hint));
     b.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -550,7 +550,7 @@ function animeSettings(a: AnimeCardView, canChangeCatalog: boolean): HTMLElement
     return b;
   };
   const menu = ui.menuOpen
-    ? h("div", { class: "anime-menu", role: "menu" },
+    ? h("div", { class: "anime-menu", id: "anime-menu" },
         canChangeCatalog
           ? item(
               a.catalog.status === "confirmed" ? "Modifier la fiche MAL" : "Associer une fiche MAL",
